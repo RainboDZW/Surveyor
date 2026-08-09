@@ -92,12 +92,12 @@ bodyLocal = 0.5*[ L  W; L -W; -L -W; -L W]';
 body = patch('XData',nan,'YData',nan,'FaceColor',[0.12 0.45 0.85], ...
     'FaceAlpha',0.55,'EdgeColor',[0.02 0.15 0.35],'LineWidth',1.5);
 nose = plot(nan,nan,'r-','LineWidth',3);
-wheelLength = 0.055;
-wheelWidth = 0.018;
+wheelLength = 2*robot.wheelRadius;
+wheelWidth = 0.020;
 wheelShape = 0.5*[wheelLength wheelWidth; wheelLength -wheelWidth; ...
     -wheelLength -wheelWidth; -wheelLength wheelWidth]';
-wheelCenters = [0.32*L  0.32*L -0.32*L -0.32*L; ...
-                0.56*W -0.56*W  0.56*W -0.56*W];
+wheelCenters = [ robot.wheelbase/2  robot.wheelbase/2 -robot.wheelbase/2 -robot.wheelbase/2; ...
+                 robot.track/2    -robot.track/2     robot.track/2    -robot.track/2];
 wheels = gobjects(4,1);
 for k = 1:4
     wheels(k) = patch('XData',nan,'YData',nan,'FaceColor',[0.08 0.08 0.08], ...

@@ -7,7 +7,7 @@
   <xacro:property name="base_height" value="${robot_height - 0.034}"/>
   <xacro:property name="wheelbase" value="0.16374"/>
   <xacro:property name="track" value="0.100"/>
-  <xacro:property name="wheel_radius" value="0.04"/>
+  <xacro:property name="wheel_radius" value="0.033"/>
   <xacro:property name="wheel_width" value="0.02"/>
 
   <material name="robot_blue"><color rgba="0.05 0.32 0.80 1"/></material>
@@ -51,13 +51,13 @@
       </collision>
       <inertial>
         <mass value="0.16"/>
-        <inertia ixx="0.0000693" ixy="0" ixz="0" iyy="0.000128" iyz="0" izz="0.0000693"/>
+        <inertia ixx="0.0000489" ixy="0" ixz="0" iyy="0.0000871" iyz="0" izz="0.0000489"/>
       </inertial>
     </link>
     <joint name="${name}_wheel_joint" type="continuous">
       <parent link="base_link"/>
       <child link="${name}_wheel_link"/>
-      <origin xyz="${x} ${y} -0.015" rpy="0 0 0"/>
+      <origin xyz="${x} ${y} ${wheel_radius - base_height}" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
       <dynamics damping="0.02" friction="0.0"/>
     </joint>

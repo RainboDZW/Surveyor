@@ -6,6 +6,13 @@
 - Ubuntu 22.04 virtual machine
 - ROS2 Humble, Gazebo Classic, RViz2, slam_toolbox
 - ROS domain: `ROS_DOMAIN_ID=25`
+
+## Wheel-radius update
+
+- Wheel radius changed from `40 mm` to `33 mm` on 2026-08-09.
+- All three Simulink models were rebuilt; the PID scenarios were rerun with `33 mm`.
+- The ROS2 xacro expanded with a `0.066 m` wheel diameter and the Ubuntu package rebuilt successfully.
+- The cross-machine slip metrics later in this report are retained from the earlier full run and were not rerun after this geometry-only update.
 - Robot geometry: 170 mm length, 180 mm width, 89.48 mm height, 100 mm track, 163.74 mm wheelbase
 
 ## Validation results
@@ -31,13 +38,15 @@
 
 ## PID metrics
 
+The PID scenarios below were rerun after setting the wheel radius to `33 mm`.
+
 | Scenario | VX RMSE | WZ RMSE | Maximum settling time | Maximum overshoot |
 |---|---:|---:|---:|---:|
 | Straight | 0.025946 m/s | 0 | 0.14 s | 2.3811% |
-| Curve | 0.025946 m/s | 0.020757 rad/s | 0.14 s | 2.3811% |
+| Curve | 0.026420 m/s | 0.040508 rad/s | 0.255 s | 1.3163% |
 | Spin | 0 | 0.051892 rad/s | 0.14 s | 2.3811% |
-| Fast curve | 0.061989 m/s | 0.080709 rad/s | 0.235 s | 0% |
-| Reverse turn | 0.025946 m/s | 0.041514 rad/s | 0.14 s | 2.3811% |
+| Fast curve | 0.068467 m/s | 0.084404 rad/s | 0.235 s | 0% |
+| Reverse turn | 0.026507 m/s | 0.059202 rad/s | 0.205 s | 1.3175% |
 
 ## Final cross-machine slip run
 

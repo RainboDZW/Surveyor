@@ -6,7 +6,7 @@ robot.width = 0.18;              % chassis width [m]
 robot.height = 0.08948;          % overall robot height [m]
 robot.wheelbase = 0.16374;       % front-to-rear axle distance [m]
 robot.track = 0.100;             % left-to-right wheel center span [m]
-robot.wheelRadius = 0.04;        % wheel radius [m]
+robot.wheelRadius = 0.033;       % wheel radius [m] (33 mm)
 robot.mass = 2.0;                % provisional total mass [kg]
 
 motor.ratedVoltage = 24;         % official rated voltage [V]
