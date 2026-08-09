@@ -1,0 +1,212 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="measurement_robot">
+  <xacro:property name="chassis_length" value="0.170"/>
+  <xacro:property name="chassis_width" value="0.18"/>
+  <xacro:property name="chassis_height" value="0.03"/>
+  <xacro:property name="robot_height" value="0.08948"/>
+  <xacro:property name="base_height" value="${robot_height - 0.034}"/>
+  <xacro:property name="wheelbase" value="0.16374"/>
+  <xacro:property name="track" value="0.100"/>
+  <xacro:property name="wheel_radius" value="0.04"/>
+  <xacro:property name="wheel_width" value="0.02"/>
+
+  <material name="robot_blue"><color rgba="0.05 0.32 0.80 1"/></material>
+  <material name="wheel_black"><color rgba="0.03 0.03 0.03 1"/></material>
+  <material name="lidar_red"><color rgba="0.85 0.08 0.05 1"/></material>
+
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${base_height}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="base_link">
+    <visual>
+      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+      <material name="robot_blue"/>
+    </visual>
+    <collision>
+      <!-- Compact raised collision core avoids snagging at the 45-degree breakover. -->
+      <origin xyz="0 0 0.020" rpy="0 0 0"/>
+      <geometry><box size="0.12 0.14 0.02"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="1.25"/>
+      <inertia ixx="0.003656" ixy="0" ixz="0" iyy="0.003656" iyz="0" izz="0.006750"/>
+    </inertial>
+  </link>
+
+  <xacro:macro name="wheel" params="name x y">
+    <link name="${name}_wheel_link">
+      <visual>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <material name="wheel_black"/>
+      </visual>
+      <collision>
+        <origin rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="0.16"/>
+        <inertia ixx="0.0000693" ixy="0" ixz="0" iyy="0.000128" iyz="0" izz="0.0000693"/>
+      </inertial>
+    </link>
+    <joint name="${name}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel_link"/>
+      <origin xyz="${x} ${y} -0.015" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.02" friction="0.0"/>
+    </joint>
+    <gazebo reference="${name}_wheel_link">
+      <mu1>3.0</mu1>
+      <mu2>2.0</mu2>
+      <kp>1000000</kp>
+      <kd>10</kd>
+      <minDepth>0.001</minDepth>
+      <maxVel>0.5</maxVel>
+      <material>Gazebo/Black</material>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:wheel name="left_front" x="${wheelbase/2}" y="${track/2}"/>
+  <xacro:wheel name="left_rear" x="${-wheelbase/2}" y="${track/2}"/>
+  <xacro:wheel name="right_front" x="${wheelbase/2}" y="${-track/2}"/>
+  <xacro:wheel name="right_rear" x="${-wheelbase/2}" y="${-track/2}"/>
+
+  <link name="lidar_link">
+    <visual>
+      <geometry><cylinder radius="0.025" length="0.018"/></geometry>
+      <material name="lidar_red"/>
+    </visual>
+    <collision>
+      <geometry><cylinder radius="0.025" length="0.018"/></geometry>
+    </collision>
+    <inertial>
+      <mass value="0.10"/>
+      <inertia ixx="0.0000183" ixy="0" ixz="0" iyy="0.0000183" iyz="0" izz="0.0000313"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="lidar_link"/>
+    <origin xyz="0 0 0.025" rpy="0 0 0"/>
+  </joint>
+
+  <link name="imu_link">
+    <visual>
+      <geometry><box size="0.025 0.018 0.008"/></geometry>
+      <material name="robot_blue"/>
+    </visual>
+    <inertial>
+      <mass value="0.02"/>
+      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.020" rpy="0 0 0"/>
+  </joint>
+
+  <gazebo reference="base_link"><material>Gazebo/Blue</material></gazebo>
+  <gazebo reference="lidar_link">
+    <material>Gazebo/Red</material>
+    <sensor name="lidar" type="ray">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>10</update_rate>
+      <ray>
+        <scan>
+          <horizontal>
+            <samples>720</samples>
+            <resolution>1</resolution>
+            <min_angle>-${pi}</min_angle>
+            <max_angle>${pi}</max_angle>
+          </horizontal>
+        </scan>
+        <range><min>0.05</min><max>12.0</max><resolution>0.01</resolution></range>
+        <noise><type>gaussian</type><mean>0.0</mean><stddev>0.002</stddev></noise>
+      </ray>
+      <plugin name="gazebo_ros_lidar" filename="libgazebo_ros_ray_sensor.so">
+        <ros><remapping>~/out:=scan</remapping></ros>
+        <output_type>sensor_msgs/LaserScan</output_type>
+        <frame_name>lidar_link</frame_name>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo reference="imu_link">
+    <sensor name="body_imu" type="imu">
+      <always_on>true</always_on>
+      <update_rate>100</update_rate>
+      <visualize>false</visualize>
+      <imu>
+        <angular_velocity>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev><bias_mean>0.0002</bias_mean><bias_stddev>0.0001</bias_stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.002</stddev><bias_mean>0.0002</bias_mean><bias_stddev>0.0001</bias_stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.003</stddev><bias_mean>0.0003</bias_mean><bias_stddev>0.0001</bias_stddev></noise></z>
+        </angular_velocity>
+        <linear_acceleration>
+          <x><noise type="gaussian"><mean>0</mean><stddev>0.035</stddev><bias_mean>0.004</bias_mean><bias_stddev>0.002</bias_stddev></noise></x>
+          <y><noise type="gaussian"><mean>0</mean><stddev>0.035</stddev><bias_mean>0.004</bias_mean><bias_stddev>0.002</bias_stddev></noise></y>
+          <z><noise type="gaussian"><mean>0</mean><stddev>0.050</stddev><bias_mean>0.006</bias_mean><bias_stddev>0.003</bias_stddev></noise></z>
+        </linear_acceleration>
+      </imu>
+      <plugin name="gazebo_ros_imu" filename="libgazebo_ros_imu_sensor.so">
+        <ros>
+          <namespace>/</namespace>
+          <remapping>~/out:=imu/data_raw</remapping>
+        </ros>
+        <initial_orientation_as_reference>false</initial_orientation_as_reference>
+      </plugin>
+    </sensor>
+  </gazebo>
+
+  <gazebo>
+    <plugin name="four_wheel_diff_drive" filename="libgazebo_ros_diff_drive.so">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>cmd_vel:=/simulink/cmd_vel_actual</remapping>
+        <remapping>odom:=/odom</remapping>
+      </ros>
+      <update_rate>100</update_rate>
+      <num_wheel_pairs>2</num_wheel_pairs>
+      <left_joint>left_front_wheel_joint</left_joint>
+      <left_joint>left_rear_wheel_joint</left_joint>
+      <right_joint>right_front_wheel_joint</right_joint>
+      <right_joint>right_rear_wheel_joint</right_joint>
+      <wheel_separation>${track}</wheel_separation>
+      <wheel_diameter>${2*wheel_radius}</wheel_diameter>
+      <max_wheel_torque>15.0</max_wheel_torque>
+      <max_wheel_acceleration>18.0</max_wheel_acceleration>
+      <cmd_vel_timeout>0.5</cmd_vel_timeout>
+      <command_topic>/simulink/cmd_vel_actual</command_topic>
+      <odometry_topic>/odom</odometry_topic>
+      <odometry_frame>odom</odometry_frame>
+      <robot_base_frame>base_footprint</robot_base_frame>
+      <odometry_source>0</odometry_source>
+      <publish_odom>true</publish_odom>
+      <publish_odom_tf>true</publish_odom_tf>
+      <publish_wheel_tf>false</publish_wheel_tf>
+      <publish_wheel_joint_state>false</publish_wheel_joint_state>
+    </plugin>
+
+    <plugin name="four_wheel_joint_state_publisher" filename="libgazebo_ros_joint_state_publisher.so">
+      <ros>
+        <namespace>/</namespace>
+        <remapping>joint_states:=/joint_states</remapping>
+      </ros>
+      <update_rate>100</update_rate>
+      <joint_name>left_front_wheel_joint</joint_name>
+      <joint_name>left_rear_wheel_joint</joint_name>
+      <joint_name>right_front_wheel_joint</joint_name>
+      <joint_name>right_rear_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+</robot>

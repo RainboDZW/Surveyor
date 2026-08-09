@@ -1,0 +1,43 @@
+[INFO] [launch]: All log files can be found below /home/dzw/.ros/log/2026-08-09-09-54-47-372375-dzw-virtual-machine-7984
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gzserver-1]: process started with pid [7986]
+[INFO] [robot_state_publisher-2]: process started with pid [7988]
+[robot_state_publisher-2] [INFO] [1786240488.392473246] [robot_state_publisher]: got segment base_footprint
+[robot_state_publisher-2] [INFO] [1786240488.392824015] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-2] [INFO] [1786240488.392871957] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-2] [INFO] [1786240488.392904402] [robot_state_publisher]: got segment left_front_wheel_link
+[robot_state_publisher-2] [INFO] [1786240488.392936486] [robot_state_publisher]: got segment left_rear_wheel_link
+[robot_state_publisher-2] [INFO] [1786240488.392968643] [robot_state_publisher]: got segment lidar_link
+[robot_state_publisher-2] [INFO] [1786240488.392999169] [robot_state_publisher]: got segment right_front_wheel_link
+[robot_state_publisher-2] [INFO] [1786240488.393028326] [robot_state_publisher]: got segment right_rear_wheel_link
+[INFO] [spawn_entity.py-3]: process started with pid [8044]
+[spawn_entity.py-3] [INFO] [1786240492.374275206] [spawn_entity]: Spawn Entity started
+[spawn_entity.py-3] [INFO] [1786240492.375939864] [spawn_entity]: Loading entity published on topic robot_description
+[spawn_entity.py-3] [INFO] [1786240492.381300069] [spawn_entity]: Waiting for entity xml on robot_description
+[spawn_entity.py-3] [INFO] [1786240492.394889737] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+[spawn_entity.py-3] [INFO] [1786240492.396499053] [spawn_entity]: Waiting for service /spawn_entity
+[spawn_entity.py-3] [INFO] [1786240492.407469276] [spawn_entity]: Calling service /spawn_entity
+[INFO] [slam_imu_velocity_fusion.py-4]: process started with pid [8057]
+[INFO] [slip_sensor_bridge.py-5]: process started with pid [8059]
+[INFO] [slip_event_logger.py-6]: process started with pid [8061]
+[INFO] [async_slam_toolbox_node-7]: process started with pid [8063]
+[spawn_entity.py-3] [INFO] [1786240493.664536291] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [measurement_robot]
+[async_slam_toolbox_node-7] [INFO] [1786240493.800513496] [slam_toolbox]: Node using stack size 40000000
+[INFO] [spawn_entity.py-3]: process has finished cleanly [pid 8044]
+[gzserver-1] [INFO] [1786240493.934003381] [four_wheel_diff_drive]: Wheel pair 1 separation set to [0.100000m]
+[gzserver-1] [INFO] [1786240493.935259424] [four_wheel_diff_drive]: Wheel pair 1 diameter set to [0.080000m]
+[async_slam_toolbox_node-7] [INFO] [1786240493.939264296] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-7] [INFO] [1786240493.942466093] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[gzserver-1] [INFO] [1786240493.943276671] [four_wheel_diff_drive]: Subscribed to [/simulink/cmd_vel_actual]
+[gzserver-1] [INFO] [1786240493.957014605] [four_wheel_diff_drive]: Advertise odometry on [/odom]
+[gzserver-1] [INFO] [1786240493.972260695] [four_wheel_diff_drive]: Publishing odom transforms between [odom] and [base_footprint]
+[gzserver-1] [INFO] [1786240494.029411630] [four_wheel_joint_state_publisher]: Going to publish joint [left_front_wheel_joint]
+[gzserver-1] [INFO] [1786240494.029525896] [four_wheel_joint_state_publisher]: Going to publish joint [left_rear_wheel_joint]
+[gzserver-1] [INFO] [1786240494.029567973] [four_wheel_joint_state_publisher]: Going to publish joint [right_front_wheel_joint]
+[gzserver-1] [INFO] [1786240494.029607811] [four_wheel_joint_state_publisher]: Going to publish joint [right_rear_wheel_joint]
+[async_slam_toolbox_node-7] [WARN] [1786240494.178398593] [slam_toolbox]: minimum laser range setting (0.1 m) exceeds the capabilities of the used Lidar (0.1 m)
+[async_slam_toolbox_node-7] Registering sensor: [Custom Described Lidar]
+[slam_imu_velocity_fusion.py-4] [INFO] [1786240494.504091845] [slam_imu_velocity_fusion]: Fusing /pose and /imu/data_raw; covariance-free SLAM samples are rejected
+[slip_event_logger.py-6] [INFO] [1786240494.667092813] [slip_event_logger]: Slip events are logged to /home/dzw/.ros/measurement_robot_slip_events.csv
+[slip_sensor_bridge.py-5] [INFO] [1786240494.667893872] [slip_sensor_bridge]: Slip sensor bridge publishes 23 fixed-order values at 100 Hz
+Terminated

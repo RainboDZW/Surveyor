@@ -1,0 +1,45 @@
+[INFO] [launch]: All log files can be found below /home/dzw/.ros/log/2026-08-09-09-46-50-030811-dzw-virtual-machine-7468
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [gzserver-1]: process started with pid [7470]
+[INFO] [robot_state_publisher-2]: process started with pid [7472]
+[robot_state_publisher-2] [INFO] [1786240011.015070135] [robot_state_publisher]: got segment base_footprint
+[robot_state_publisher-2] [INFO] [1786240011.015485054] [robot_state_publisher]: got segment base_link
+[robot_state_publisher-2] [INFO] [1786240011.015533299] [robot_state_publisher]: got segment imu_link
+[robot_state_publisher-2] [INFO] [1786240011.015569273] [robot_state_publisher]: got segment left_front_wheel_link
+[robot_state_publisher-2] [INFO] [1786240011.015600185] [robot_state_publisher]: got segment left_rear_wheel_link
+[robot_state_publisher-2] [INFO] [1786240011.015628979] [robot_state_publisher]: got segment lidar_link
+[robot_state_publisher-2] [INFO] [1786240011.015656537] [robot_state_publisher]: got segment right_front_wheel_link
+[robot_state_publisher-2] [INFO] [1786240011.015685271] [robot_state_publisher]: got segment right_rear_wheel_link
+[INFO] [spawn_entity.py-3]: process started with pid [7526]
+[spawn_entity.py-3] [INFO] [1786240014.898301173] [spawn_entity]: Spawn Entity started
+[spawn_entity.py-3] [INFO] [1786240014.899904427] [spawn_entity]: Loading entity published on topic robot_description
+[spawn_entity.py-3] [INFO] [1786240014.906242117] [spawn_entity]: Waiting for entity xml on robot_description
+[INFO] [slam_imu_velocity_fusion.py-4]: process started with pid [7538]
+[INFO] [slip_sensor_bridge.py-5]: process started with pid [7540]
+[INFO] [slip_event_logger.py-6]: process started with pid [7542]
+[INFO] [async_slam_toolbox_node-7]: process started with pid [7544]
+[async_slam_toolbox_node-7] [INFO] [1786240016.351829985] [slam_toolbox]: Node using stack size 40000000
+[spawn_entity.py-3] [INFO] [1786240016.403996838] [spawn_entity]: Waiting for service /spawn_entity, timeout = 30
+[spawn_entity.py-3] [INFO] [1786240016.408036389] [spawn_entity]: Waiting for service /spawn_entity
+[spawn_entity.py-3] [INFO] [1786240016.429015095] [spawn_entity]: Calling service /spawn_entity
+[async_slam_toolbox_node-7] [INFO] [1786240016.452140796] [slam_toolbox]: Using solver plugin solver_plugins::CeresSolver
+[async_slam_toolbox_node-7] [INFO] [1786240016.453926559] [slam_toolbox]: CeresSolver: Using SCHUR_JACOBI preconditioner.
+[slam_imu_velocity_fusion.py-4] [INFO] [1786240017.015140308] [slam_imu_velocity_fusion]: Fusing /pose and /imu/data_raw; covariance-free SLAM samples are rejected
+[slip_sensor_bridge.py-5] [INFO] [1786240017.034974285] [slip_sensor_bridge]: Slip sensor bridge publishes 23 fixed-order values at 100 Hz
+[slip_event_logger.py-6] [INFO] [1786240017.068039581] [slip_event_logger]: Slip events are logged to /home/dzw/.ros/measurement_robot_slip_events.csv
+[spawn_entity.py-3] [INFO] [1786240017.817802400] [spawn_entity]: Spawn status: SpawnEntity: Successfully spawned entity [measurement_robot]
+[gzserver-1] [INFO] [1786240017.976885380] [four_wheel_diff_drive]: Wheel pair 1 separation set to [0.100000m]
+[gzserver-1] [INFO] [1786240017.978691825] [four_wheel_diff_drive]: Wheel pair 1 diameter set to [0.080000m]
+[gzserver-1] [INFO] [1786240017.983771716] [four_wheel_diff_drive]: Subscribed to [/simulink/cmd_vel_actual]
+[gzserver-1] [INFO] [1786240017.991052675] [four_wheel_diff_drive]: Advertise odometry on [/odom]
+[gzserver-1] [INFO] [1786240017.999839559] [four_wheel_diff_drive]: Publishing odom transforms between [odom] and [base_footprint]
+[INFO] [spawn_entity.py-3]: process has finished cleanly [pid 7526]
+[gzserver-1] [INFO] [1786240018.036610318] [four_wheel_joint_state_publisher]: Going to publish joint [left_front_wheel_joint]
+[gzserver-1] [INFO] [1786240018.036751875] [four_wheel_joint_state_publisher]: Going to publish joint [left_rear_wheel_joint]
+[gzserver-1] [INFO] [1786240018.036781719] [four_wheel_joint_state_publisher]: Going to publish joint [right_front_wheel_joint]
+[gzserver-1] [INFO] [1786240018.036806729] [four_wheel_joint_state_publisher]: Going to publish joint [right_rear_wheel_joint]
+[async_slam_toolbox_node-7] [INFO] [1786240018.079321055] [slam_toolbox]: Message Filter dropping message: frame 'lidar_link' at time 3.766 for reason 'the timestamp on the message is earlier than all the data in the transform cache'
+[async_slam_toolbox_node-7] [WARN] [1786240018.147941751] [slam_toolbox]: minimum laser range setting (0.1 m) exceeds the capabilities of the used Lidar (0.1 m)
+[async_slam_toolbox_node-7] Registering sensor: [Custom Described Lidar]
+[slip_event_logger.py-6] [WARN] [1786240164.065795938] [slip_event_logger]: Slip event 0: x=0.409, y=-0.003, score=0.66, left=0.81, right=0.14
+Terminated

@@ -1,0 +1,2 @@
+samples,max_state,max_score,min_alpha,motion_samples,fusion_valid_motion_samples,actual_safe_vx_rmse,max_abs_y
+2924,2,0.697463587772663,0.55,227,154,0.00205279865426234,0.100669097704805

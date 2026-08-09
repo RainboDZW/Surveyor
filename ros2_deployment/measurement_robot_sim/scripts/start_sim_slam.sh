@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+set -e
+source /opt/ros/humble/setup.bash
+source /home/dzw/measurement_robot_ws/install/setup.bash
+export ROS_DOMAIN_ID=25
+export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+GUI=${GUI:-true}
+START_SLAM=${START_SLAM:-true}
+START_RVIZ=${START_RVIZ:-true}
+ros2 launch measurement_robot_sim sim_slam.launch.py \
+  gui:=${GUI} start_slam:=${START_SLAM} start_rviz:=${START_RVIZ} "$@"
