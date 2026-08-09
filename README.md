@@ -1,5 +1,7 @@
 # 四轮差速机器人：Simulink + ROS2 Humble + Gazebo + SLAM
 
+最新的参数修改与重新验证结果见 [CHANGELOG.md](CHANGELOG.md)。
+
 本工程实现四轮四电机独立速度闭环、`VX/WZ` 差速运动学、M3508+C620 等效电机、实际速度轨迹与动画，以及“编码器 + IMU 残差”打滑检测和补偿。Windows 运行 MATLAB/Simulink，Ubuntu 22.04 虚拟机运行 ROS2 Humble、Gazebo、RViz 和 `slam_toolbox`。
 
 ## 1. 主要模型
