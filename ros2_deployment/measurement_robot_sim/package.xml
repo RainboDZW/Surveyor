@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>measurement_robot_sim</name>
-  <version>0.2.0</version>
+  <version>0.2.1</version>
   <description>Four-wheel measurement robot Gazebo and SLAM simulation.</description>
   <maintainer email="dzw@example.com">dzw</maintainer>
   <license>MIT</license>

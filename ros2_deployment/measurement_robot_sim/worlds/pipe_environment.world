@@ -41,7 +41,8 @@
         <!-- Lightweight collision primitives follow the CAD centerline.
              The original 157k-triangle mesh remains the visual authority. -->
         <collision name="low_deck">
-          <pose>-6.700 0.10 0.10 0 0 0</pose>
+          <!-- CAD inner floor top is z=5 mm before the ramp. -->
+          <pose>-6.700 0.10 -0.095 0 0 0</pose>
           <geometry><box><size>16.60 0.20 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
@@ -49,7 +50,7 @@
           </surface>
         </collision>
         <collision name="low_wall_left">
-          <pose>-5.300 -0.05 0.80 0 0 0</pose>
+          <pose>-5.300 -0.05 0.705 0 0 0</pose>
           <geometry><box><size>19.40 0.04 1.40</size></box></geometry>
           <surface>
             <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
@@ -57,7 +58,7 @@
           </surface>
         </collision>
         <collision name="low_wall_right">
-          <pose>-5.300 0.25 0.80 0 0 0</pose>
+          <pose>-5.300 0.25 0.705 0 0 0</pose>
           <geometry><box><size>19.40 0.04 1.40</size></box></geometry>
           <surface>
             <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
@@ -65,57 +66,19 @@
           </surface>
         </collision>
 
-        <collision name="ramp_transition_15deg">
-          <pose>1.655176 0.10 0.194079 0 -0.2617993878 0</pose>
-          <geometry><box><size>0.103528 0.20 0.04</size></box></geometry>
-          <surface>
-            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
-            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
-          </surface>
-        </collision>
-        <collision name="ramp_transition_30deg">
-          <pose>1.760000 0.10 0.238342 0 -0.5235987756 0</pose>
-          <geometry><box><size>0.115470 0.20 0.04</size></box></geometry>
-          <surface>
-            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
-            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
-          </surface>
-        </collision>
         <collision name="ramp_deck">
-          <pose>2.290923 0.10 0.747169 0 -0.7853981634 0</pose>
-          <geometry><box><size>1.348541 0.20 0.04</size></box></geometry>
-          <surface>
-            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
-            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
-          </surface>
-        </collision>
-        <collision name="ramp_exit_30deg">
-          <pose>2.813562 0.10 1.249639 0 -0.5235987756 0</pose>
-          <geometry><box><size>0.115470 0.20 0.04</size></box></geometry>
-          <surface>
-            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
-            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
-          </surface>
-        </collision>
-        <collision name="ramp_exit_15deg">
-          <pose>2.908738 0.10 1.289906 0 -0.2617993878 0</pose>
-          <geometry><box><size>0.103528 0.20 0.04</size></box></geometry>
-          <surface>
-            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
-            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
-          </surface>
-        </collision>
-        <collision name="ramp_exit_5deg">
-          <pose>3.005305 0.10 1.307073 0 -0.0872664626 0</pose>
-          <geometry><box><size>0.100382 0.20 0.04</size></box></geometry>
+          <!-- CAD inner ramp: top surface from (1.600,0.005) to (2.730,1.135). -->
+          <pose>2.179142 0.10 0.555858 0 -0.7853981634 0</pose>
+          <geometry><box><size>1.598061 0.20 0.04</size></box></geometry>
           <surface>
             <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>
         <collision name="ramp_landing_deck">
-          <pose>3.120000 0.10 1.328 0 0 0</pose>
-          <geometry><box><size>0.160000 0.26 0.004</size></box></geometry>
+          <!-- CAD inner high floor top is z=1.134906 m. -->
+          <pose>2.965000 0.10 1.034906 0 0 0</pose>
+          <geometry><box><size>0.470000 0.26 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
@@ -123,15 +86,15 @@
         </collision>
         <!-- The deck from x=3.20 m onward is the designated slip zone. -->
         <collision name="slip_deck">
-          <pose>3.800000 0.10 1.31 0 0 0</pose>
-          <geometry><box><size>1.200000 0.26 0.04</size></box></geometry>
+          <pose>3.800000 0.10 1.034906 0 0 0</pose>
+          <geometry><box><size>1.200000 0.26 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>0.16</mu><mu2>0.12</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>
         <visual name="slip_zone_visual">
-          <pose>3.65 0.10 1.334 0 0 0</pose>
+          <pose>3.65 0.10 1.138906 0 0 0</pose>
           <geometry><box><size>1.44 0.18 0.008</size></box></geometry>
           <material>
             <ambient>0.95 0.65 0.05 0.72</ambient>
@@ -143,7 +106,7 @@
         <!-- Staggered 2 mm wheel bumps remain below the real vehicle's 5.6 mm
              visual underbody clearance. Low deck friction supplies the main slip excitation. -->
         <collision name="left_wheel_obstacle">
-          <pose>3.34 0.175 1.331 0 0 0</pose>
+          <pose>3.34 0.175 1.135906 0 0 0</pose>
           <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <surface>
             <friction><ode><mu>0.9</mu><mu2>0.7</mu2></ode></friction>
@@ -151,12 +114,12 @@
           </surface>
         </collision>
         <visual name="left_wheel_obstacle_visual">
-          <pose>3.34 0.175 1.331 0 0 0</pose>
+          <pose>3.34 0.175 1.135906 0 0 0</pose>
           <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <material><ambient>0.85 0.08 0.03 1</ambient><diffuse>0.95 0.12 0.03 1</diffuse></material>
         </visual>
         <collision name="right_wheel_obstacle">
-          <pose>3.78 0.025 1.331 0 0 0</pose>
+          <pose>3.78 0.025 1.135906 0 0 0</pose>
           <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <surface>
             <friction><ode><mu>0.9</mu><mu2>0.7</mu2></ode></friction>
@@ -164,12 +127,12 @@
           </surface>
         </collision>
         <visual name="right_wheel_obstacle_visual">
-          <pose>3.78 0.025 1.331 0 0 0</pose>
+          <pose>3.78 0.025 1.135906 0 0 0</pose>
           <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <material><ambient>0.85 0.08 0.03 1</ambient><diffuse>0.95 0.12 0.03 1</diffuse></material>
         </visual>
         <collision name="turn_deck">
-          <pose>4.43 0.40 1.23 0 0 0</pose>
+          <pose>4.43 0.40 1.034906 0 0 0</pose>
           <geometry><box><size>0.36 1.60 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
@@ -177,11 +140,11 @@
           </surface>
         </collision>
         <collision name="turn_wall_left">
-          <pose>4.23 0.77 1.42 0 0 0</pose>
+          <pose>4.23 0.77 1.224906 0 0 0</pose>
           <geometry><box><size>0.04 0.90 0.18</size></box></geometry>
         </collision>
         <collision name="turn_wall_right">
-          <pose>4.63 0.40 1.42 0 0 0</pose>
+          <pose>4.63 0.40 1.224906 0 0 0</pose>
           <geometry><box><size>0.04 1.60 0.18</size></box></geometry>
         </collision>
       </link>

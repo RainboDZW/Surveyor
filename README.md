@@ -89,7 +89,7 @@ alphaR = min(|Vref,R| / |r*omegaR|, 1)
 
 `measurement_robot_adaptive_compensation_trace.csv` 同时记录请求速度、SLAM+IMU参考速度、安全速度和电机模型实际速度，用于后续A/B精度统计。直管段激光SLAM存在纵向可观测性退化，因此可信门控是必须的；不能把短时接近零或反向的SLAM速度直接当成真实高滑移率。
 
-Gazebo 世界按任务管道建立：长直道、45° 坡道、坡后黄色低摩擦区、左右错列红色路障，以及与打滑区垂直的后续通道。实车模型底盘离地间隙很小，回归测试证明原 20 mm 和 4 mm 路障都会造成物理卡停，最终路障高度为 `2 mm`；低摩擦地面及左右错列方式保持不变。`slip_sensor_bridge.py` 在指定区域注入轮速空转增益，作为可重复的路障/低附着模拟；检测器本身不读取区域坐标，只读取编码器、IMU、磁力计和里程计传感器量。
+Gazebo 世界按任务管道建立：长直道、45° 坡道、坡后黄色低摩擦区、左右错列红色路障，以及与打滑区垂直的后续通道。碰撞路面已按 `pipe2.stl` 的内部底板对齐：低段顶面约 `z=0.005 m`，45°坡面从 `(x=1.600,z=0.005)` 延伸到 `(x=2.730,z=1.135)`，坡后内底面约 `z=1.134906 m`，车辆不再位于管道外壁顶部。实车模型底盘离地间隙很小，回归测试证明原 20 mm 和 4 mm 路障都会造成物理卡停，最终路障高度为 `2 mm`；低摩擦地面及左右错列方式保持不变。`slip_sensor_bridge.py` 在指定区域注入轮速空转增益，作为可重复的路障/低附着模拟；检测器本身不读取区域坐标，只读取编码器、IMU、磁力计和里程计传感器量。
 
 ## 4. 启动步骤
 
@@ -127,7 +127,7 @@ Ubuntu 另开终端手动控制：
 ```bash
 GUI=false START_SLAM=false START_RVIZ=false \
 ~/measurement_robot_ws/src/measurement_robot_sim/scripts/start_sim_slam.sh \
-spawn_x:=2.90 spawn_y:=0.10 spawn_z:=1.38
+spawn_x:=2.90 spawn_y:=0.10 spawn_z:=1.22
 ```
 
 再运行：

@@ -26,5 +26,5 @@ source install/setup.bash
 ```bash
 GUI=false START_SLAM=false START_RVIZ=false \
 ~/measurement_robot_ws/src/measurement_robot_sim/scripts/start_sim_slam.sh \
-spawn_x:=2.90 spawn_y:=0.10 spawn_z:=1.38
+spawn_x:=2.90 spawn_y:=0.10 spawn_z:=1.22
 ```

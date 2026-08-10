@@ -40,7 +40,7 @@ def generate_launch_description():
         DeclareLaunchArgument("start_rviz", default_value="true"),
         DeclareLaunchArgument("spawn_x", default_value="-14.5"),
         DeclareLaunchArgument("spawn_y", default_value="0.10"),
-        DeclareLaunchArgument("spawn_z", default_value="0.20"),
+        DeclareLaunchArgument("spawn_z", default_value="0.08"),
         SetEnvironmentVariable("GAZEBO_MODEL_PATH", gazebo_model_path),
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(gazebo_share, "launch", "gazebo.launch.py")),

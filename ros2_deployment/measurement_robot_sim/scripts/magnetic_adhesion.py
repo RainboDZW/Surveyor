@@ -56,7 +56,7 @@ class MagneticAdhesion(Node):
             return
 
         roll, pitch = roll_pitch(self.pose.orientation)
-        on_ramp = 1.45 <= self.pose.position.x <= 3.20
+        on_ramp = 1.50 <= self.pose.position.x <= 2.80
         upright = abs(roll) <= 0.60 and abs(pitch) <= 1.05
         if not (on_ramp and upright):
             self.force_publisher.publish(force_message)
