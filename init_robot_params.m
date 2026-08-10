@@ -1,13 +1,13 @@
 %% Four-wheel differential robot parameters
 % Run this file before building or simulating the model.
 
-robot.length = 0.170;            % overall chassis length [m]
-robot.width = 0.18;              % chassis width [m]
-robot.height = 0.08948;          % overall robot height [m]
-robot.wheelbase = 0.16374;       % front-to-rear axle distance [m]
-robot.track = 0.100;             % left-to-right wheel center span [m]
+robot.length = 0.166056;         % measured overall mesh length [m]
+robot.width = 0.176;             % complete width after track adjustment [m]
+robot.height = 0.08950;          % wheel-ground to mesh top [m]
+robot.wheelbase = 0.100;         % front-to-rear axle distance in CAD model [m]
+robot.track = 0.150;             % adjusted wheel-center span; overall width <= 180 mm
 robot.wheelRadius = 0.033;       % wheel radius [m] (33 mm)
-robot.mass = 2.0;                % provisional total mass [kg]
+robot.mass = 0.753509;           % SolidWorks-exported base + four wheel masses [kg]
 
 motor.ratedVoltage = 24;         % official rated voltage [V]
 motor.gearRatio = 19;            % approximate P19 reduction ratio

@@ -1,0 +1,29 @@
+{
+  "start": {
+    "x": 1.0014885785375205,
+    "y": 0.09998122368262088,
+    "yaw": -6.385559091453081e-07
+  },
+  "final": {
+    "x": 4.50252992919658,
+    "y": 0.4187233304256712,
+    "z": 1.329503816096949,
+    "yaw": 1.83097551729128
+  },
+  "max_abs_pitch_rad": 0.7956816549670119,
+  "peak_pitch_world": {
+    "x": 2.686948849648315,
+    "y": 0.1051085051271017
+  },
+  "final_odom": {
+    "x": 5.818165952969435,
+    "y": -3.255356617806701,
+    "yaw": 1.550151807198665
+  },
+  "pitch_stable_below_60deg": true,
+  "reached_turn": true,
+  "ramp_passed": true,
+  "slip_bumps_passed": true,
+  "turn_completed": true,
+  "turn_exit_reached": true
+}

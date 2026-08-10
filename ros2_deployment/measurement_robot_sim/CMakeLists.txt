@@ -18,6 +18,8 @@ install(PROGRAMS
   scripts/slam_imu_velocity_fusion.py
   scripts/slip_event_logger.py
   scripts/test_motion.py
+  scripts/validate_course.py
+  scripts/magnetic_adhesion.py
   DESTINATION lib/${PROJECT_NAME}
 )
 

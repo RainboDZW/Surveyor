@@ -93,6 +93,13 @@ def generate_launch_description():
                     output="screen",
                     parameters=[{"use_sim_time": True}],
                 ),
+                Node(
+                    package="measurement_robot_sim",
+                    executable="magnetic_adhesion.py",
+                    name="magnetic_adhesion",
+                    output="screen",
+                    parameters=[{"use_sim_time": True}],
+                ),
                 IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(slam_share, "launch", "online_async_launch.py")

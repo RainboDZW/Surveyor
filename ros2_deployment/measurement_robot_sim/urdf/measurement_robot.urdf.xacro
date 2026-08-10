@@ -1,14 +1,19 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="measurement_robot">
-  <xacro:property name="chassis_length" value="0.170"/>
-  <xacro:property name="chassis_width" value="0.18"/>
-  <xacro:property name="chassis_height" value="0.03"/>
-  <xacro:property name="robot_height" value="0.08948"/>
-  <xacro:property name="base_height" value="${robot_height - 0.034}"/>
-  <xacro:property name="wheelbase" value="0.16374"/>
-  <xacro:property name="track" value="0.100"/>
+  <!-- Dimensions measured from the SolidWorks-exported vehicle meshes. -->
+  <xacro:property name="chassis_length" value="0.166056"/>
+  <xacro:property name="chassis_width" value="0.101100"/>
+  <xacro:property name="robot_height" value="0.089500"/>
+  <xacro:property name="base_height" value="0.060500"/>
+  <xacro:property name="wheelbase" value="0.100000"/>
+  <!-- The exported 163.876 mm track makes the wheel meshes about 190 mm wide.
+       A 150 mm track keeps the complete robot about 176 mm wide (task limit: 180 mm). -->
+  <xacro:property name="track" value="0.150000"/>
   <xacro:property name="wheel_radius" value="0.033"/>
-  <xacro:property name="wheel_width" value="0.02"/>
+  <xacro:property name="wheel_width" value="0.026"/>
+  <xacro:property name="front_axle_x" value="0.052500"/>
+  <xacro:property name="rear_axle_x" value="-0.047500"/>
+  <xacro:property name="wheel_joint_z" value="-0.027500"/>
 
   <material name="robot_blue"><color rgba="0.05 0.32 0.80 1"/></material>
   <material name="wheel_black"><color rgba="0.03 0.03 0.03 1"/></material>
@@ -24,25 +29,29 @@
 
   <link name="base_link">
     <visual>
-      <geometry><box size="${chassis_length} ${chassis_width} ${chassis_height}"/></geometry>
+      <geometry>
+        <mesh filename="package://measurement_robot_sim/meshes/real_vehicle/base_link.stl"/>
+      </geometry>
       <material name="robot_blue"/>
     </visual>
     <collision>
-      <!-- Compact raised collision core avoids snagging at the 45-degree breakover. -->
-      <origin xyz="0 0 0.020" rpy="0 0 0"/>
-      <geometry><box size="0.12 0.14 0.02"/></geometry>
+      <!-- Convex structural-core proxy for stable ODE dynamics. Low visual
+           accessories are non-load-bearing; the 65 mm core clears the 45-degree crest. -->
+      <origin xyz="0 0 -0.025" rpy="0 0 0"/>
+      <geometry><box size="0.065 0.075 0.030"/></geometry>
     </collision>
     <inertial>
-      <mass value="1.25"/>
-      <inertia ixx="0.003656" ixy="0" ixz="0" iyy="0.003656" iyz="0" izz="0.006750"/>
+      <origin xyz="0.002798346 0.000625000 -0.013534397" rpy="0 0 0"/>
+      <mass value="0.523209002"/>
+      <inertia ixx="0.000122076" ixy="-0.000000292" ixz="-0.000000021"
+               iyy="0.000415744" iyz="-0.000001018" izz="0.000412525"/>
     </inertial>
   </link>
 
-  <xacro:macro name="wheel" params="name x y">
+  <xacro:macro name="wheel" params="name x y mesh inertial_y ixx iyy izz">
     <link name="${name}_wheel_link">
       <visual>
-        <origin rpy="${pi/2} 0 0"/>
-        <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
+        <geometry><mesh filename="${mesh}"/></geometry>
         <material name="wheel_black"/>
       </visual>
       <collision>
@@ -50,14 +59,15 @@
         <geometry><cylinder radius="${wheel_radius}" length="${wheel_width}"/></geometry>
       </collision>
       <inertial>
-        <mass value="0.16"/>
-        <inertia ixx="0.0000489" ixy="0" ixz="0" iyy="0.0000871" iyz="0" izz="0.0000489"/>
+        <origin xyz="0 ${inertial_y} 0" rpy="0 0 0"/>
+        <mass value="0.057575"/>
+        <inertia ixx="${ixx}" ixy="0" ixz="0" iyy="${iyy}" iyz="0" izz="${izz}"/>
       </inertial>
     </link>
     <joint name="${name}_wheel_joint" type="continuous">
       <parent link="base_link"/>
       <child link="${name}_wheel_link"/>
-      <origin xyz="${x} ${y} ${wheel_radius - base_height}" rpy="0 0 0"/>
+      <origin xyz="${x} ${y} ${wheel_joint_z}" rpy="0 0 0"/>
       <axis xyz="0 1 0"/>
       <dynamics damping="0.02" friction="0.0"/>
     </joint>
@@ -72,12 +82,21 @@
     </gazebo>
   </xacro:macro>
 
-  <xacro:wheel name="left_front" x="${wheelbase/2}" y="${track/2}"/>
-  <xacro:wheel name="left_rear" x="${-wheelbase/2}" y="${track/2}"/>
-  <xacro:wheel name="right_front" x="${wheelbase/2}" y="${-track/2}"/>
-  <xacro:wheel name="right_rear" x="${-wheelbase/2}" y="${-track/2}"/>
+  <xacro:wheel name="left_front" x="${front_axle_x}" y="${track/2}"
+               mesh="package://measurement_robot_sim/meshes/real_vehicle/wheel_left_front.stl"
+               inertial_y="-0.010441" ixx="0.000015773" iyy="0.000025399" izz="0.000015751"/>
+  <xacro:wheel name="left_rear" x="${rear_axle_x}" y="${track/2}"
+               mesh="package://measurement_robot_sim/meshes/real_vehicle/wheel_left_rear.stl"
+               inertial_y="-0.010441" ixx="0.000015762" iyy="0.000025399" izz="0.000015762"/>
+  <xacro:wheel name="right_front" x="${front_axle_x}" y="${-track/2}"
+               mesh="package://measurement_robot_sim/meshes/real_vehicle/wheel_right_front.stl"
+               inertial_y="0.010441" ixx="0.000015750" iyy="0.000025399" izz="0.000015774"/>
+  <xacro:wheel name="right_rear" x="${rear_axle_x}" y="${-track/2}"
+               mesh="package://measurement_robot_sim/meshes/real_vehicle/wheel_right_rear.stl"
+               inertial_y="0.010441" ixx="0.000015764" iyy="0.000025399" izz="0.000015760"/>
 
   <link name="lidar_link">
+    <!-- Sensor mass is already included in the exported base assembly. -->
     <visual>
       <geometry><cylinder radius="0.025" length="0.018"/></geometry>
       <material name="lidar_red"/>
@@ -85,10 +104,6 @@
     <collision>
       <geometry><cylinder radius="0.025" length="0.018"/></geometry>
     </collision>
-    <inertial>
-      <mass value="0.10"/>
-      <inertia ixx="0.0000183" ixy="0" ixz="0" iyy="0.0000183" iyz="0" izz="0.0000313"/>
-    </inertial>
   </link>
 
   <joint name="lidar_joint" type="fixed">
@@ -98,14 +113,11 @@
   </joint>
 
   <link name="imu_link">
+    <!-- Sensor mass is already included in the exported base assembly. -->
     <visual>
       <geometry><box size="0.025 0.018 0.008"/></geometry>
       <material name="robot_blue"/>
     </visual>
-    <inertial>
-      <mass value="0.02"/>
-      <inertia ixx="0.000001" ixy="0" ixz="0" iyy="0.000001" iyz="0" izz="0.000001"/>
-    </inertial>
   </link>
 
   <joint name="imu_joint" type="fixed">
@@ -184,7 +196,8 @@
       <wheel_separation>${track}</wheel_separation>
       <wheel_diameter>${2*wheel_radius}</wheel_diameter>
       <max_wheel_torque>15.0</max_wheel_torque>
-      <max_wheel_acceleration>18.0</max_wheel_acceleration>
+      <!-- Match the compensated VX slew limit in init_robot_params.m. -->
+      <max_wheel_acceleration>0.55</max_wheel_acceleration>
       <cmd_vel_timeout>0.5</cmd_vel_timeout>
       <command_topic>/simulink/cmd_vel_actual</command_topic>
       <odometry_topic>/odom</odometry_topic>

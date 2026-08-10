@@ -93,7 +93,7 @@ class SlipSensorBridge(Node):
     def simulated_encoder_slip(self, world_x_position):
         """Return four encoder gains; Gazebo body/IMU motion remains untouched."""
         gains = [1.0, 1.0, 1.0, 1.0]
-        in_slip_zone = 3.00 <= world_x_position <= 4.28
+        in_slip_zone = 3.20 <= world_x_position <= 4.28
         if in_slip_zone:
             gains = [1.35, 1.35, 1.35, 1.35]
             # Left and right staggered roadblocks create distinguishable side residuals.

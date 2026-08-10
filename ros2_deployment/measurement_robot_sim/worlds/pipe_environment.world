@@ -17,6 +17,11 @@
     <include><uri>model://sun</uri></include>
     <include><uri>model://ground_plane</uri></include>
 
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros><namespace>/gazebo</namespace></ros>
+      <update_rate>50.0</update_rate>
+    </plugin>
+
     <model name="pipe2_environment">
       <static>true</static>
       <link name="pipe2_link">
@@ -36,43 +41,90 @@
         <!-- Lightweight collision primitives follow the CAD centerline.
              The original 157k-triangle mesh remains the visual authority. -->
         <collision name="low_deck">
-          <pose>-6.625 0.10 0.10 0 0 0</pose>
-          <geometry><box><size>16.75 0.20 0.20</size></box></geometry>
+          <pose>-6.700 0.10 0.10 0 0 0</pose>
+          <geometry><box><size>16.60 0.20 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>
         <collision name="low_wall_left">
-          <pose>-6.625 -0.02 0.29 0 0 0</pose>
-          <geometry><box><size>16.75 0.04 0.18</size></box></geometry>
+          <pose>-5.300 -0.05 0.80 0 0 0</pose>
+          <geometry><box><size>19.40 0.04 1.40</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
         </collision>
         <collision name="low_wall_right">
-          <pose>-6.625 0.22 0.29 0 0 0</pose>
-          <geometry><box><size>16.75 0.04 0.18</size></box></geometry>
+          <pose>-5.300 0.25 0.80 0 0 0</pose>
+          <geometry><box><size>19.40 0.04 1.40</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
         </collision>
 
-        <collision name="ramp_deck">
-          <pose>2.25 0.10 0.695 0 -0.7853981634 0</pose>
-          <geometry><box><size>1.60 0.20 0.20</size></box></geometry>
+        <collision name="ramp_transition_15deg">
+          <pose>1.655176 0.10 0.194079 0 -0.2617993878 0</pose>
+          <geometry><box><size>0.103528 0.20 0.04</size></box></geometry>
           <surface>
             <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>
-        <collision name="ramp_wall_left">
-          <pose>2.25 -0.02 0.765 0 -0.7853981634 0</pose>
-          <geometry><box><size>1.60 0.04 0.18</size></box></geometry>
+        <collision name="ramp_transition_30deg">
+          <pose>1.760000 0.10 0.238342 0 -0.5235987756 0</pose>
+          <geometry><box><size>0.115470 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
         </collision>
-        <collision name="ramp_wall_right">
-          <pose>2.25 0.22 0.765 0 -0.7853981634 0</pose>
-          <geometry><box><size>1.60 0.04 0.18</size></box></geometry>
+        <collision name="ramp_deck">
+          <pose>2.290923 0.10 0.747169 0 -0.7853981634 0</pose>
+          <geometry><box><size>1.348541 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
         </collision>
-
-        <!-- The whole deck after the 45-degree ramp is the designated slip zone. -->
+        <collision name="ramp_exit_30deg">
+          <pose>2.813562 0.10 1.249639 0 -0.5235987756 0</pose>
+          <geometry><box><size>0.115470 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="ramp_exit_15deg">
+          <pose>2.908738 0.10 1.289906 0 -0.2617993878 0</pose>
+          <geometry><box><size>0.103528 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="ramp_exit_5deg">
+          <pose>3.005305 0.10 1.307073 0 -0.0872664626 0</pose>
+          <geometry><box><size>0.100382 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="ramp_landing_deck">
+          <pose>3.120000 0.10 1.328 0 0 0</pose>
+          <geometry><box><size>0.160000 0.26 0.004</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <!-- The deck from x=3.20 m onward is the designated slip zone. -->
         <collision name="slip_deck">
-          <pose>3.65 0.10 1.23 0 0 0</pose>
-          <geometry><box><size>1.50 0.20 0.20</size></box></geometry>
+          <pose>3.800000 0.10 1.31 0 0 0</pose>
+          <geometry><box><size>1.200000 0.26 0.04</size></box></geometry>
           <surface>
             <friction><ode><mu>0.16</mu><mu2>0.12</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
@@ -88,56 +140,48 @@
           </material>
         </visual>
 
-        <!-- Staggered 20 mm obstacles excite left/right residuals without touching the chassis. -->
+        <!-- Staggered 2 mm wheel bumps remain below the real vehicle's 5.6 mm
+             visual underbody clearance. Low deck friction supplies the main slip excitation. -->
         <collision name="left_wheel_obstacle">
-          <pose>3.34 0.17 1.340 0 0 0</pose>
-          <geometry><box><size>0.080 0.070 0.020</size></box></geometry>
+          <pose>3.34 0.175 1.331 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <surface>
             <friction><ode><mu>0.9</mu><mu2>0.7</mu2></ode></friction>
             <contact><ode><kp>800000</kp><kd>15</kd></ode></contact>
           </surface>
         </collision>
         <visual name="left_wheel_obstacle_visual">
-          <pose>3.34 0.17 1.340 0 0 0</pose>
-          <geometry><box><size>0.080 0.070 0.020</size></box></geometry>
+          <pose>3.34 0.175 1.331 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <material><ambient>0.85 0.08 0.03 1</ambient><diffuse>0.95 0.12 0.03 1</diffuse></material>
         </visual>
         <collision name="right_wheel_obstacle">
-          <pose>3.78 0.03 1.340 0 0 0</pose>
-          <geometry><box><size>0.080 0.070 0.020</size></box></geometry>
+          <pose>3.78 0.025 1.331 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <surface>
             <friction><ode><mu>0.9</mu><mu2>0.7</mu2></ode></friction>
             <contact><ode><kp>800000</kp><kd>15</kd></ode></contact>
           </surface>
         </collision>
         <visual name="right_wheel_obstacle_visual">
-          <pose>3.78 0.03 1.340 0 0 0</pose>
-          <geometry><box><size>0.080 0.070 0.020</size></box></geometry>
+          <pose>3.78 0.025 1.331 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
           <material><ambient>0.85 0.08 0.03 1</ambient><diffuse>0.95 0.12 0.03 1</diffuse></material>
         </visual>
-        <collision name="high_wall_left">
-          <pose>3.65 -0.02 1.42 0 0 0</pose>
-          <geometry><box><size>1.50 0.04 0.18</size></box></geometry>
-        </collision>
-        <collision name="high_wall_right">
-          <pose>3.65 0.22 1.42 0 0 0</pose>
-          <geometry><box><size>1.50 0.04 0.18</size></box></geometry>
-        </collision>
-
         <collision name="turn_deck">
           <pose>4.43 0.40 1.23 0 0 0</pose>
-          <geometry><box><size>0.20 1.60 0.20</size></box></geometry>
+          <geometry><box><size>0.36 1.60 0.20</size></box></geometry>
           <surface>
             <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>
         <collision name="turn_wall_left">
-          <pose>4.31 0.40 1.42 0 0 0</pose>
-          <geometry><box><size>0.04 1.60 0.18</size></box></geometry>
+          <pose>4.23 0.77 1.42 0 0 0</pose>
+          <geometry><box><size>0.04 0.90 0.18</size></box></geometry>
         </collision>
         <collision name="turn_wall_right">
-          <pose>4.55 0.40 1.42 0 0 0</pose>
+          <pose>4.63 0.40 1.42 0 0 0</pose>
           <geometry><box><size>0.04 1.60 0.18</size></box></geometry>
         </collision>
       </link>
