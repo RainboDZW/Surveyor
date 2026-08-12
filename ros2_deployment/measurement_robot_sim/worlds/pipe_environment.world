@@ -94,8 +94,10 @@
           </surface>
         </collision>
         <visual name="slip_zone_visual">
-          <pose>3.65 0.10 1.138906 0 0 0</pose>
-          <geometry><box><size>1.44 0.18 0.008</size></box></geometry>
+          <!-- 0.4 mm visual-only coating on the inner floor. The 2 mm red
+               obstacles remain 1.6 mm proud of this marker layer. -->
+          <pose>3.65 0.10 1.135106 0 0 0</pose>
+          <geometry><box><size>1.44 0.18 0.0004</size></box></geometry>
           <material>
             <ambient>0.95 0.65 0.05 0.72</ambient>
             <diffuse>1.0 0.72 0.05 0.72</diffuse>
