@@ -12,5 +12,10 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
+# ROS 2 / colcon generated workspaces
+build/
+install/
+log/
+
 # Failed diagnostic stderr logs are not validation artifacts
 *.err.log

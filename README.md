@@ -1,8 +1,107 @@
-# 四轮差速机器人：Simulink + ROS2 Humble + Gazebo + SLAM
+# 四轮管道巡检机器人：Simulink + ROS2 Humble + Gazebo + 建图导航
+
+## Mapping & Navigation V2（当前推荐版本）
+
+本版本已经在 Ubuntu 22.04、ROS 2 Humble、Gazebo 11 和 MATLAB R2024b
+单机环境中完成联调，包含：
+
+- 真实小车URDF、修正后的四轮轮距/轮径和管道碰撞模型；
+- EKF融合轮式里程计与IMU；
+- Cartographer 2D建图、坡道扫描门控、持久占据栅格和2.5D先验高程；
+- 静态地图 + AMCL定位，以及IMU检测坡顶后的地图坐标重定位；
+- 狭窄直管只直行、T型中心原地转向、分支只直行的约束导航；
+- 激光前墙触发转弯、转弯提前量、4°滑移补偿和失效安全停车。
+
+已验证的上侧分支路线为：坡顶测试点出发，激光在T型路口前墙约 `0.19 m`
+处触发，原地左转约 `94°`，再沿检测到的实际分支中心行驶至
+`(x=18.76, y=0.96)`；动作最终返回 `SUCCEEDED`。
+
+### 统一构建
+
+```bash
+cd /home/lemonq/Robotic/Surveyor-teammate-fe8b19f
+source /opt/ros/humble/setup.bash
+colcon build --symlink-install
+source install/setup.bash
+export ROS_DOMAIN_ID=25
+```
+
+所有ROS终端都必须使用 `ROS_DOMAIN_ID=25`。不要同时启动多个Gazebo实例，也不要
+同时运行基础、打滑补偿和建图三个Simulink模型。
+
+### 从起点启动导航
+
+终端1启动Gazebo、AMCL、EKF、约束导航与RViz：
+
+```bash
+cd /home/lemonq/Robotic/Surveyor-teammate-fe8b19f
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+export ROS_DOMAIN_ID=25
+export GAZEBO_MODEL_DATABASE_URI=""
+export GAZEBO_MODEL_PATH=/usr/share/gazebo-11/models
+
+ros2 launch measurement_robot_sim navigation_pipe_constrained.launch.py
+```
+
+终端2（或MATLAB命令窗口）启动打滑补偿的四轮控制链：
+
+```bash
+cd /home/lemonq/Robotic/Surveyor-teammate-fe8b19f
+matlab -sd /home/lemonq/Robotic/Surveyor-teammate-fe8b19f \
+  -r "run('run_ros2_simulink_mapping_bridge.m')"
+```
+
+若 `ros2 node list | grep four_wheel` 已经有输出，不要重复启动MATLAB模型。
+
+终端3发送T型上侧末端航点：
+
+```bash
+source /opt/ros/humble/setup.bash
+source /home/lemonq/Robotic/Surveyor-teammate-fe8b19f/install/setup.bash
+export ROS_DOMAIN_ID=25
+
+ros2 action send_goal /navigate_to_pose \
+  nav2_msgs/action/NavigateToPose \
+  "{pose: {header: {frame_id: map}, pose: {position: {x: 18.76, y: 0.96, z: 0.0}, orientation: {z: 0.7071068, w: 0.7071068}}}}" \
+  --feedback
+```
+
+终端4实时显示巡航距离（每秒更新一次）：
+
+```bash
+source /opt/ros/humble/setup.bash
+source /home/lemonq/Robotic/Surveyor-teammate-fe8b19f/install/setup.bash
+export ROS_DOMAIN_ID=25
+ros2 topic echo /navigation/cruise_distance
+```
+
+终端并行显示三种测量结果：`ekf_2d` 为EKF二维轨迹累计，
+`wheel_surface` 为编码器坡面累计，`imu_projected` 为编码器行程经IMU俯仰角
+投影后的二维距离。每组中的 `s1` 是起点至T型拐弯点，`s2` 是拐弯点至最终
+航点，`total` 为两段之和。到达目标后可读取保留的最终结果（即使此时才打开
+终端也能收到最后一条）：
+
+```bash
+ros2 topic echo /navigation/cruise_distance/final \
+  --qos-durability transient_local --once
+```
+
+三种算法并行计算，坡顶AMCL重定位不会被误算为编码器行驶距离，T型路口原地转向
+也不计入平移距离。兼容数值话题 `/navigation/cruise_distance/segment_1`、
+`segment_2` 和 `total` 代表推荐的IMU投影结果；三种总距离另发布在 `ekf_total`、
+`wheel_surface_total` 和 `projected_total` 子话题，可用于 `ros2 bag`、rqt_plot
+或后续报告界面。
+
+完整建图、坡顶专项测试、地图保存、参数说明和故障排查见
+[ROS仿真包README](ros2_deployment/measurement_robot_sim/README.md)。
+
+从场地动力学、建图算法、地图处理、定位、约束导航，到全部典型问题及解决方法的
+完整技术复盘见 [建图与导航工作总结](MAPPING_NAVIGATION_README.md)。
 
 最新的参数修改与重新验证结果见 [CHANGELOG.md](CHANGELOG.md)。
 
-本工程实现四轮四电机独立速度闭环、`VX/WZ` 差速运动学、M3508+C620 等效电机、实际速度轨迹与动画，以及“编码器 + IMU 残差”打滑检测和补偿。Windows 运行 MATLAB/Simulink，Ubuntu 22.04 虚拟机运行 ROS2 Humble、Gazebo、RViz 和 `slam_toolbox`。
+本工程实现四轮四电机独立速度闭环、`VX/WZ` 差速运动学、M3508+C620 等效电机、实际速度轨迹与动画，以及“编码器 + IMU 残差”打滑检测和补偿。当前推荐在同一台 Ubuntu 电脑运行 MATLAB/Simulink、ROS2 Humble、Gazebo 和RViz，避免双机DDS与网络延迟带来的额外变量。
 
 ## 1. 主要模型
 
@@ -14,6 +113,8 @@
 - `run_ros2_simulink_slip_bridge.m`：持续运行最终 ROS2-Simulink 桥。
 - `run_slip_live_validation.m`：120 秒墙钟验证。
 - `plot_slip_validation_results.m`：生成最终验证曲线和统计表。
+- `matlab_codegen/slip_controller_core.m`：可由 MATLAB Coder 独立生成 C++ 的检测与补偿核心。
+- `ros2_deployment/measurement_robot_cpp_controller`：不依赖 MATLAB 运行时的 ROS2 C++ 部署节点，保持现有话题接口；建图时可通过参数关闭补偿。
 
 PID 当前为 `Kp=0.065, Ki=1.0, Kd=0`。四个轮子各有独立离散 PI/PID 控制器；`Kd=0` 是因为一阶速度对象使用 PI 已能消除稳态误差，微分会放大编码器噪声。
 
@@ -89,7 +190,14 @@ alphaR = min(|Vref,R| / |r*omegaR|, 1)
 
 `measurement_robot_adaptive_compensation_trace.csv` 同时记录请求速度、SLAM+IMU参考速度、安全速度和电机模型实际速度，用于后续A/B精度统计。直管段激光SLAM存在纵向可观测性退化，因此可信门控是必须的；不能把短时接近零或反向的SLAM速度直接当成真实高滑移率。
 
-Gazebo 世界按任务管道建立：长直道、45° 坡道、坡后黄色低摩擦区、左右错列红色路障，以及与打滑区垂直的后续通道。碰撞路面已按 `pipe2.stl` 的内部底板对齐：低段顶面约 `z=0.005 m`，45°坡面从 `(x=1.600,z=0.005)` 延伸到 `(x=2.730,z=1.135)`，坡后内底面约 `z=1.134906 m`，车辆不再位于管道外壁顶部。实车模型底盘离地间隙很小，回归测试证明原 20 mm 和 4 mm 路障都会造成物理卡停，最终路障高度为 `2 mm`；低摩擦地面及左右错列方式保持不变。`slip_sensor_bridge.py` 在指定区域注入轮速空转增益，作为可重复的路障/低附着模拟；检测器本身不读取区域坐标，只读取编码器、IMU、磁力计和里程计传感器量。
+Gazebo 世界按任务管道建立：长直道、45° 坡道、坡后黄色低摩擦区、左右错列红色路障，以及与打滑区垂直的后续通道。碰撞路面已按 `pipe2.stl` 的内部底板对齐：低段顶面约 `z=0.005 m`，45°坡面从 `(x=1.600,z=0.005)` 延伸到 `(x=2.730,z=1.135)`，坡后内底面约 `z=1.134906 m`，车辆不再位于管道外壁顶部。实车模型底盘离地间隙很小，回归测试证明原 20 mm 和 4 mm 路障都会造成物理卡停，最终路障高度为 `2 mm`；低摩擦地面及左右错列方式保持不变。`slip_sensor_bridge.py` 中原有轮速空转增益代码已保留为注释，当前传给控制器的四轮编码器增益均为 `1.0`；检测器本身不读取区域坐标，只读取编码器、IMU、磁力计和里程计传感器量。
+
+独立建图入口为 `ros2 launch measurement_robot_sim mapping_slam.launch.py`。它使用正常摩擦、无人工凸起的建图World，并关闭磁吸节点、打滑检测节点和自适应补偿。`run_ros2_simulink_mapping_bridge.m` 启动队友原始的Simulink ROS2四轮PI控制链，只将键盘输入适配到 `/cmd_vel_request`；打滑实验模型仍由 `run_ros2_simulink_slip_bridge.m` 单独启动。建图扫描通过IMU门控 `/mapping/scan`：平地和稳定45度坡面参与展开式二维建图，坡脚/坡顶的俯仰过渡扫描被拒绝。算法测试仍使用原 `sim_slam.launch.py`，两种模式互不覆盖。
+
+EKF对比入口为 `mapping_ekf_slam.launch.py` 与
+`mapping_ekf_cartographer.launch.py`。两者均融合四轮编码器速度和IMU，并在IMU确认
+离开坡道后融合一次已知坡顶 `x/y/yaw` 锚点；前者继续使用 `slam_toolbox`，后者使用
+对里程计赋予较高纵向权重的Cartographer 2D。
 
 ## 4. 启动步骤
 
@@ -177,4 +285,4 @@ ROS_DOMAIN_ID=25 python3 \
 - `simulation_results/target_vs_actual_velocity.png`、`four_wheel_speed_tracking.png`：目标/实际速度和四轮跟踪。
 - `pipe2.stp`、`pipe2.igs`：原始管道 CAD；ROS2 包内 `meshes/pipe2.stl` 为 Gazebo 可视网格。
 - M3508+C620 电机传函仍是资料等效模型；获得实车阶跃数据后应重新辨识。车体网格、质量与惯量已改用本次 SolidWorks 导出值，但 `150 mm` 轮距是为满足任务书外宽限制所做的仿真装配调整。
-- 本阶段完成运动、建图接口和打滑检测补偿，不包含 Nav2 路径规划/导航。
+- V2已包含静态地图定位和Nav2兼容的约束导航动作服务器；当前路线针对单层狭窄管道和T型分支设计，不是任意开放场景的通用局部规划器。

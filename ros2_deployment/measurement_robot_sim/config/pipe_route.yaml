@@ -1,0 +1,58 @@
+pipe_constrained_navigator:
+  ros__parameters:
+    use_sim_time: true
+    map_frame: map
+    base_frame: base_footprint
+    cmd_vel_topic: /cmd_vel_request
+    scan_topic: /scan
+    # Integrate the encoder odometry directly.  It remains continuous through
+    # the 90-degree turn and is not affected by AMCL/EKF map-frame corrections.
+    # IMU pitch projects ramp surface travel into the 2-D map plane.
+    distance_odom_topic: /wheel/odom_raw
+    distance_filtered_odom_topic: /odometry/filtered
+    distance_imu_topic: /imu/data_raw
+    distance_max_step: 0.50
+
+    # Centre of the traversable T branch measured from the active, manually
+    # corrected occupancy map.  Its free x interval is about 18.61..18.91 m;
+    # the older geometry-derived value 18.93 m lies on the occupied wall.
+    main_center_y: 0.0
+    junction_x: 18.76
+    branch_threshold_y: 0.15
+    lower_safe_y: -0.36
+    upper_safe_y: 0.96
+
+    # Full speed on the lower stem and ramp; reduce after the crest anchor.
+    straight_speed: 0.25
+    high_section_speed: 0.15
+    high_section_start_x: 17.23
+    # Hold cruise speed until roughly the final 8 cm, then brake decisively.
+    straight_min_speed: 0.05
+    straight_slowdown_gain: 3.0
+    turn_speed: 0.15
+    turn_min_speed: 0.05
+    turn_slowdown_gain: 0.8
+    # Empirical skid-steer compensation.  Applied only during the in-place
+    # spin; the following branch segment still uses the nominal +/-90 deg.
+    turn_yaw_compensation: 0.0698131701  # 4 degrees
+
+    position_tolerance: 0.025
+    yaw_tolerance: 0.035
+    max_straight_yaw_error: 0.15
+    max_cross_track_error: 0.055
+    front_stop_distance: 0.11
+    front_scan_half_angle: 0.18
+    # The map pose only opens the T-junction detection window.  The physical
+    # turn center is selected from the front-wall lidar range, preventing
+    # accumulated longitudinal localization error from driving into the wall.
+    junction_detection_window: 0.50
+    # Begin the spin about 3 cm earlier than the previous 0.16 m trigger.
+    junction_front_stop_range: 0.19
+    junction_front_emergency_range: 0.08
+    junction_approach_min_speed: 0.03
+    junction_approach_gain: 1.20
+    # Safety is fail-closed: stale lidar stops navigation, while the command
+    # watchdog keeps sending zero so Simulink cannot retain an old request.
+    scan_timeout: 0.50
+    command_watchdog_timeout: 0.20
+    motion_timeout: 180.0

@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>measurement_robot_sim</name>
-  <version>0.2.1</version>
+  <version>0.3.0</version>
   <description>Four-wheel measurement robot Gazebo and SLAM simulation.</description>
   <maintainer email="dzw@example.com">dzw</maintainer>
   <license>MIT</license>
@@ -9,14 +9,28 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
   <exec_depend>gazebo_ros</exec_depend>
   <exec_depend>gazebo_msgs</exec_depend>
-  <exec_depend>geometry_msgs</exec_depend>
-  <exec_depend>nav_msgs</exec_depend>
+  <depend>geometry_msgs</depend>
+  <depend>grid_map_core</depend>
+  <depend>grid_map_msgs</depend>
+  <depend>grid_map_ros</depend>
+  <exec_depend>measurement_robot_cpp_controller</exec_depend>
+  <depend>nav_msgs</depend>
   <exec_depend>rclpy</exec_depend>
+  <depend>rclcpp</depend>
+  <exec_depend>robot_localization</exec_depend>
   <exec_depend>robot_state_publisher</exec_depend>
   <exec_depend>rviz2</exec_depend>
-  <exec_depend>sensor_msgs</exec_depend>
+  <depend>sensor_msgs</depend>
   <exec_depend>slam_toolbox</exec_depend>
-  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>cartographer_ros</exec_depend>
+  <exec_depend>cartographer_ros_msgs</exec_depend>
+  <depend>std_msgs</depend>
+  <exec_depend>grid_map_rviz_plugin</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_amcl</exec_depend>
+  <exec_depend>nav2_map_server</exec_depend>
+  <exec_depend>nav2_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
   <exec_depend>visualization_msgs</exec_depend>
   <exec_depend>xacro</exec_depend>
 

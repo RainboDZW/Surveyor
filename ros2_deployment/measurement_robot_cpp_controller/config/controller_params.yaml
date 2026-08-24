@@ -1,0 +1,13 @@
+measurement_robot_cpp_controller:
+  ros__parameters:
+    wheel_radius: 0.033
+    track_width: 0.150
+    control_period: 0.005
+    sensor_period: 0.010
+    motor_kp: 0.065
+    motor_ki: 1.0
+    motor_time_constant: 0.08
+    motor_maximum_speed: 50.47
+    command_timeout: 0.50
+    enable_slip_compensation: true
+    simulate_motor_model: true

@@ -1,5 +1,20 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="measurement_robot">
+  <!-- Runtime profiles: defaults preserve the slip-algorithm test model. -->
+  <xacro:arg name="wheel_mu1" default="3.0"/>
+  <xacro:arg name="wheel_mu2" default="2.0"/>
+  <xacro:arg name="wheel_slip2" default="0.0"/>
+  <xacro:arg name="wheel_use_fdir1" default="true"/>
+  <xacro:arg name="wheel_use_slip2" default="true"/>
+  <xacro:arg name="odometry_source" default="0"/>
+  <xacro:arg name="odom_topic" default="/odom"/>
+  <xacro:arg name="publish_odom_tf" default="true"/>
+  <xacro:property name="wheel_mu1" value="$(arg wheel_mu1)"/>
+  <xacro:property name="wheel_mu2" value="$(arg wheel_mu2)"/>
+  <xacro:property name="wheel_slip2" value="$(arg wheel_slip2)"/>
+  <xacro:property name="odometry_source" value="$(arg odometry_source)"/>
+  <xacro:property name="odom_topic" value="$(arg odom_topic)"/>
+  <xacro:property name="publish_odom_tf" value="$(arg publish_odom_tf)"/>
   <!-- Dimensions measured from the SolidWorks-exported vehicle meshes. -->
   <xacro:property name="chassis_length" value="0.166056"/>
   <xacro:property name="chassis_width" value="0.101100"/>
@@ -72,8 +87,17 @@
       <dynamics damping="0.02" friction="0.0"/>
     </joint>
     <gazebo reference="${name}_wheel_link">
-      <mu1>3.0</mu1>
-      <mu2>2.0</mu2>
+      <!-- X is the wheel rolling direction in the link frame.  Mapping uses
+           lower lateral (mu2) friction so the four-wheel skid-steer can turn
+           without binding; longitudinal grip remains high for the ramp. -->
+      <xacro:if value="$(arg wheel_use_fdir1)">
+        <fdir1>1 0 0</fdir1>
+      </xacro:if>
+      <mu1>${wheel_mu1}</mu1>
+      <mu2>${wheel_mu2}</mu2>
+      <xacro:if value="$(arg wheel_use_slip2)">
+        <slip2>${wheel_slip2}</slip2>
+      </xacro:if>
       <kp>1000000</kp>
       <kd>10</kd>
       <minDepth>0.001</minDepth>
@@ -185,7 +209,7 @@
       <ros>
         <namespace>/</namespace>
         <remapping>cmd_vel:=/simulink/cmd_vel_actual</remapping>
-        <remapping>odom:=/odom</remapping>
+        <remapping>odom:=${odom_topic}</remapping>
       </ros>
       <update_rate>100</update_rate>
       <num_wheel_pairs>2</num_wheel_pairs>
@@ -193,19 +217,24 @@
       <left_joint>left_rear_wheel_joint</left_joint>
       <right_joint>right_front_wheel_joint</right_joint>
       <right_joint>right_rear_wheel_joint</right_joint>
+      <!-- gazebo_ros_diff_drive requires one kinematic entry per wheel pair.
+           Without the second entries, the rear pair silently uses the plugin
+           defaults (0.34 m separation and 0.15 m diameter). -->
       <wheel_separation>${track}</wheel_separation>
+      <wheel_separation>${track}</wheel_separation>
+      <wheel_diameter>${2*wheel_radius}</wheel_diameter>
       <wheel_diameter>${2*wheel_radius}</wheel_diameter>
       <max_wheel_torque>15.0</max_wheel_torque>
       <!-- Match the compensated VX slew limit in init_robot_params.m. -->
       <max_wheel_acceleration>0.55</max_wheel_acceleration>
       <cmd_vel_timeout>0.5</cmd_vel_timeout>
       <command_topic>/simulink/cmd_vel_actual</command_topic>
-      <odometry_topic>/odom</odometry_topic>
+      <odometry_topic>${odom_topic}</odometry_topic>
       <odometry_frame>odom</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>
-      <odometry_source>0</odometry_source>
+      <odometry_source>${odometry_source}</odometry_source>
       <publish_odom>true</publish_odom>
-      <publish_odom_tf>true</publish_odom_tf>
+      <publish_odom_tf>${publish_odom_tf}</publish_odom_tf>
       <publish_wheel_tf>false</publish_wheel_tf>
       <publish_wheel_joint_state>false</publish_wheel_joint_state>
     </plugin>
