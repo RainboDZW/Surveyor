@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Apply a derived chassis-normal adhesion force while the robot is on the ramp."""
+"""Apply chassis-normal adhesion while the robot approaches or occupies the ramp."""
 
 import math
 
@@ -29,15 +29,30 @@ def roll_pitch(q):
 class MagneticAdhesion(Node):
     def __init__(self):
         super().__init__("measurement_robot_magnetic_adhesion")
+        self.declare_parameter("link_name", "measurement_robot::base_footprint")
+        self.declare_parameter("ramp_x_min", 1.35)
+        self.declare_parameter("ramp_x_max", 2.95)
+        self.declare_parameter("activation_pitch", 0.10)
+        self.declare_parameter("max_roll", 0.90)
+        self.declare_parameter("max_pitch", 1.15)
+        self.link_name = str(self.get_parameter("link_name").value)
+        self.ramp_x_min = float(self.get_parameter("ramp_x_min").value)
+        self.ramp_x_max = float(self.get_parameter("ramp_x_max").value)
+        self.activation_pitch = float(
+            self.get_parameter("activation_pitch").value
+        )
+        self.max_roll = float(self.get_parameter("max_roll").value)
+        self.max_pitch = float(self.get_parameter("max_pitch").value)
         self.create_subscription(ModelStates, "/gazebo/model_states", self.on_models, 20)
         self.client = self.create_client(ApplyLinkWrench, "/apply_link_wrench")
         self.force_publisher = self.create_publisher(Float64, "/adhesion/force_n", 10)
         self.pose = None
         self.pending = None
+        self.active = False
         self.create_timer(0.10, self.on_timer)
         self.get_logger().info(
             f"Ramp adhesion force={ADHESION_FORCE_N:.6f} N "
-            "(m*g*cos(45 deg), applied along base_link -Z)"
+            f"(m*g*cos(45 deg), applied along {self.link_name} -Z)"
         )
 
     def on_models(self, message):
@@ -50,26 +65,48 @@ class MagneticAdhesion(Node):
     def on_timer(self):
         force_message = Float64()
         if self.pose is None or not self.client.service_is_ready():
+            self.set_active(False)
             self.force_publisher.publish(force_message)
             return
-        if self.pending is not None and not self.pending.done():
-            return
+        if self.pending is not None:
+            if not self.pending.done():
+                return
+            try:
+                response = self.pending.result()
+                if not response.success:
+                    self.get_logger().error(
+                        f"Gazebo rejected adhesion wrench: {response.status_message}"
+                    )
+            except Exception as error:  # service transport/runtime failure
+                self.get_logger().error(f"Adhesion service failed: {error}")
+            self.pending = None
 
         roll, pitch = roll_pitch(self.pose.orientation)
-        on_ramp = 1.50 <= self.pose.position.x <= 2.80
-        upright = abs(roll) <= 0.60 and abs(pitch) <= 1.05
+        position_gate = self.ramp_x_min <= self.pose.position.x <= self.ramp_x_max
+        pitch_gate = abs(pitch) >= self.activation_pitch
+        on_ramp = position_gate or pitch_gate
+        upright = abs(roll) <= self.max_roll and abs(pitch) <= self.max_pitch
         if not (on_ramp and upright):
+            self.set_active(False)
             self.force_publisher.publish(force_message)
             return
 
         request = ApplyLinkWrench.Request()
-        request.link_name = "measurement_robot::base_link"
-        request.reference_frame = "measurement_robot::base_link"
+        request.link_name = self.link_name
+        request.reference_frame = self.link_name
         request.wrench.force.z = -ADHESION_FORCE_N
         request.duration.nanosec = 150_000_000
         self.pending = self.client.call_async(request)
+        self.set_active(True)
         force_message.data = ADHESION_FORCE_N
         self.force_publisher.publish(force_message)
+
+    def set_active(self, active):
+        if active == self.active:
+            return
+        self.active = active
+        state = "ON" if active else "OFF"
+        self.get_logger().info(f"Ramp adhesion {state}")
 
 
 def main():

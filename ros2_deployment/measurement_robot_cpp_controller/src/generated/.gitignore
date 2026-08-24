@@ -1,0 +1,11 @@
+# MATLAB Coder reports, MEX interfaces, and build metadata are reproducible.
+html/
+interface/
+examples/
+*.mat
+*.dmr
+*.tmw
+*_rtw.mk
+_clang-format
+rtGetInf.*
+rtGetNaN.*

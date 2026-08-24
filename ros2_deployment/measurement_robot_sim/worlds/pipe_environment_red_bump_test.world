@@ -1,0 +1,234 @@
+<?xml version="1.0"?>
+<sdf version="1.6">
+  <world name="pipe_environment_mapping">
+    <gravity>0 0 -9.81</gravity>
+    <physics type="ode">
+      <real_time_update_rate>1000</real_time_update_rate>
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <scene>
+      <ambient>0.45 0.45 0.45 1</ambient>
+      <background>0.78 0.84 0.92 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <include><uri>model://sun</uri></include>
+    <include><uri>model://ground_plane</uri></include>
+
+    <plugin name="gazebo_ros_state" filename="libgazebo_ros_state.so">
+      <ros><namespace>/gazebo</namespace></ros>
+      <update_rate>50.0</update_rate>
+    </plugin>
+
+    <model name="pipe2_environment">
+      <static>true</static>
+      <link name="pipe2_link">
+        <visual name="pipe2_visual">
+          <geometry>
+            <mesh>
+              <uri>model://measurement_robot_sim/meshes/pipe2.stl</uri>
+              <scale>0.001 0.001 0.001</scale>
+            </mesh>
+          </geometry>
+          <material>
+            <ambient>0.30 0.34 0.38 1</ambient>
+            <diffuse>0.48 0.54 0.60 1</diffuse>
+            <specular>0.08 0.08 0.08 1</specular>
+          </material>
+        </visual>
+        <!-- Lightweight collision primitives follow the CAD centerline.
+             The original 157k-triangle mesh remains the visual authority. -->
+        <collision name="low_deck">
+          <!-- CAD inner floor top is z=5 mm before the ramp. -->
+          <pose>-6.700 0.10 -0.095 0 0 0</pose>
+          <geometry><box><size>16.60 0.20 0.20</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.0</mu><mu2>0.7</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="low_wall_left">
+          <!-- Stop the straight-stem wall one chassis length (about 0.17 m)
+               before its former x=4.40 end so it cannot close the T opening. -->
+          <!-- Collision is thickened only toward the pipe exterior.  The
+               inner face remains at y=-0.03 m. -->
+          <pose>-5.385 -0.07 0.705 0 0 0</pose>
+          <geometry><box><size>19.23 0.08 1.40</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="low_wall_right">
+          <!-- Inner face remains at y=0.23 m. -->
+          <pose>-5.385 0.27 0.705 0 0 0</pose>
+          <geometry><box><size>19.23 0.08 1.40</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
+        </collision>
+
+        <collision name="ramp_deck">
+          <!-- CAD inner ramp: top surface from (1.600,0.005) to (2.730,1.135). -->
+          <pose>2.179142 0.10 0.555858 0 -0.7853981634 0</pose>
+          <geometry><box><size>1.598061 0.20 0.04</size></box></geometry>
+          <surface>
+            <friction><ode><mu>3.0</mu><mu2>2.0</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="ramp_landing_deck">
+          <!-- CAD inner high floor top is z=1.134906 m. -->
+          <pose>2.965000 0.10 1.034906 0 0 0</pose>
+          <geometry><box><size>0.470000 0.26 0.20</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.35</mu><mu2>0.35</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <!-- The complete elevated section uses isotropic friction.  Do not
+             set a world-frame fdir1 here: the robot changes heading at the
+             T junction, so a fixed direction would create a lateral push. -->
+        <collision name="slip_deck">
+          <pose>3.800000 0.10 1.034906 0 0 0</pose>
+          <geometry><box><size>1.200000 0.26 0.20</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.35</mu><mu2>0.35</mu2></ode></friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <!-- Red-bump-only dynamics test.  The yellow footprint stays visual
+             only and does not change floor friction.  The two red markers
+             below have 2 mm collision geometry and deliberately low isotropic
+             friction for an observable physical-slip test.  No encoder-slip
+             injection is enabled by this world.
+             High-deck floor: z=1.134906 m.  The yellow layer is 0.4 mm thick
+             (top z=1.135306 m); red markers are 2 mm high. -->
+        <visual name="slip_zone_marker_visual">
+          <!-- Keep the slope-side edge at x=2.93 m and shorten the
+               T-junction-side edge by 5 cm, from x=4.37 m to x=4.32 m. -->
+          <pose>3.625 0.10 1.135106 0 0 0</pose>
+          <geometry><box><size>1.39 0.18 0.0004</size></box></geometry>
+          <material>
+            <ambient>0.95 0.65 0.05 0.72</ambient>
+            <diffuse>1.0 0.72 0.05 0.72</diffuse>
+            <transparency>0.28</transparency>
+          </material>
+        </visual>
+        <collision name="left_wheel_obstacle_test_collision">
+          <pose>3.34 0.175 1.135906 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <contact><ode><kp>800000</kp><kd>15</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="left_wheel_obstacle_marker_visual">
+          <pose>3.34 0.175 1.135906 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
+          <material>
+            <ambient>0.85 0.08 0.03 1</ambient>
+            <diffuse>0.95 0.12 0.03 1</diffuse>
+          </material>
+        </visual>
+        <collision name="right_wheel_obstacle_test_collision">
+          <pose>3.78 0.025 1.135906 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.25</mu><mu2>0.25</mu2></ode></friction>
+            <contact><ode><kp>800000</kp><kd>15</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="right_wheel_obstacle_marker_visual">
+          <pose>3.78 0.025 1.135906 0 0 0</pose>
+          <geometry><box><size>0.080 0.050 0.002</size></box></geometry>
+          <material>
+            <ambient>0.85 0.08 0.03 1</ambient>
+            <diffuse>0.95 0.12 0.03 1</diffuse>
+          </material>
+        </visual>
+        <collision name="turn_deck">
+          <pose>4.43 0.40 1.034906 0 0 0</pose>
+          <geometry><box><size>0.36 1.60 0.20</size></box></geometry>
+          <surface>
+            <!-- Keep the same isotropic profile through the T deck. -->
+            <friction>
+              <ode>
+                <mu>0.35</mu>
+                <mu2>0.35</mu2>
+              </ode>
+            </friction>
+            <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
+          </surface>
+        </collision>
+        <collision name="turn_wall_left">
+          <!-- Extend toward -x; inner face remains at x=4.25 m. -->
+          <pose>4.21 0.77 1.224906 0 0 0</pose>
+          <geometry><box><size>0.08 0.90 0.18</size></box></geometry>
+        </collision>
+        <collision name="turn_wall_right">
+          <!-- Extend toward +x; inner face remains at x=4.61 m. -->
+          <pose>4.65 0.40 1.224906 0 0 0</pose>
+          <geometry><box><size>0.08 1.60 0.18</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="turn_wall_right_visual">
+          <pose>4.63 0.40 1.224906 0 0 0</pose>
+          <geometry><box><size>0.04 1.60 0.18</size></box></geometry>
+          <material>
+            <ambient>0.30 0.34 0.38 1</ambient>
+            <diffuse>0.48 0.54 0.60 1</diffuse>
+          </material>
+        </visual>
+        <!-- Close both ends of the T branch.  These are explicit collision
+             primitives because the CAD visual mesh has open end faces. -->
+        <collision name="turn_end_wall_lower">
+          <!-- Extend toward -y; inner face remains at y=-0.38 m. -->
+          <pose>4.43 -0.42 1.224906 0 0 0</pose>
+          <geometry><box><size>0.44 0.08 0.18</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="turn_end_wall_lower_visual">
+          <pose>4.43 -0.40 1.224906 0 0 0</pose>
+          <geometry><box><size>0.44 0.04 0.18</size></box></geometry>
+          <material>
+            <ambient>0.30 0.34 0.38 1</ambient>
+            <diffuse>0.48 0.54 0.60 1</diffuse>
+          </material>
+        </visual>
+        <collision name="turn_end_wall_upper">
+          <!-- Extend toward +y; inner face remains at y=1.18 m. -->
+          <pose>4.43 1.22 1.224906 0 0 0</pose>
+          <geometry><box><size>0.44 0.08 0.18</size></box></geometry>
+          <surface>
+            <friction><ode><mu>0.05</mu><mu2>0.05</mu2></ode></friction>
+            <contact><ode><kp>100000</kp><kd>50</kd></ode></contact>
+          </surface>
+        </collision>
+        <visual name="turn_end_wall_upper_visual">
+          <pose>4.43 1.20 1.224906 0 0 0</pose>
+          <geometry><box><size>0.44 0.04 0.18</size></box></geometry>
+          <material>
+            <ambient>0.30 0.34 0.38 1</ambient>
+            <diffuse>0.48 0.54 0.60 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <gui fullscreen="0">
+      <camera name="overview">
+        <pose>-5 -12 9 0 0.48 1.57</pose>
+      </camera>
+    </gui>
+  </world>
+</sdf>

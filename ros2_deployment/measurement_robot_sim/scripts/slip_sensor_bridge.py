@@ -94,13 +94,16 @@ class SlipSensorBridge(Node):
         """Return four encoder gains; Gazebo body/IMU motion remains untouched."""
         gains = [1.0, 1.0, 1.0, 1.0]
         in_slip_zone = 3.20 <= world_x_position <= 4.28
-        if in_slip_zone:
-            gains = [1.35, 1.35, 1.35, 1.35]
-            # Left and right staggered roadblocks create distinguishable side residuals.
-            if 3.28 <= world_x_position <= 3.48:
-                gains[0] = gains[1] = 1.80
-            if 3.70 <= world_x_position <= 3.90:
-                gains[2] = gains[3] = 1.80
+
+        # Artificial encoder-slip injection is disabled. Keep the original
+        # deterministic gains below for repeatable algorithm stress tests.
+        # if in_slip_zone:
+        #     gains = [1.35, 1.35, 1.35, 1.35]
+        #     # Left and right staggered roadblocks create distinguishable side residuals.
+        #     if 3.28 <= world_x_position <= 3.48:
+        #         gains[0] = gains[1] = 1.80
+        #     if 3.70 <= world_x_position <= 3.90:
+        #         gains[2] = gains[3] = 1.80
         return gains, in_slip_zone
 
     def publish_vector(self):

@@ -89,7 +89,7 @@
           <pose>3.800000 0.10 1.034906 0 0 0</pose>
           <geometry><box><size>1.200000 0.26 0.20</size></box></geometry>
           <surface>
-            <friction><ode><mu>0.16</mu><mu2>0.12</mu2></ode></friction>
+            <friction><ode><mu>0.40</mu><mu2>0.35</mu2></ode></friction>
             <contact><ode><kp>1000000</kp><kd>10</kd></ode></contact>
           </surface>
         </collision>

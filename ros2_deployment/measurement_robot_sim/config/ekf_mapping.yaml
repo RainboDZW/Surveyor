@@ -1,0 +1,54 @@
+ekf_filter_node:
+  ros__parameters:
+    frequency: 50.0
+    sensor_timeout: 0.20
+    two_d_mode: false
+    transform_time_offset: 0.0
+    transform_timeout: 0.10
+    publish_tf: true
+    publish_acceleration: false
+    print_diagnostics: true
+    reset_on_time_jump: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Fuse wheel velocities rather than the already-integrated encoder pose.
+    # vy=0 is a useful non-holonomic constraint for the four-wheel chassis.
+    odom0: /wheel/odom_raw
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  true,  false,
+                   false, false, true,
+                   false, false, false]
+    odom0_queue_size: 10
+    odom0_differential: false
+    odom0_relative: false
+
+    # Preserve roll/pitch on the 45-degree ramp and stabilize yaw with the IMU.
+    # Linear acceleration is deliberately excluded until real-IMU bias is calibrated.
+    imu0: /imu/data_raw
+    imu0_config: [false, false, false,
+                  true,  true,  true,
+                  false, false, false,
+                  true,  true,  true,
+                  false, false, false]
+    imu0_queue_size: 30
+    imu0_differential: false
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+
+    # A one-shot, low-covariance pseudo-landmark is emitted when the IMU state
+    # machine confirms that the robot has left the ramp.
+    pose0: /slope/anchor_pose
+    pose0_config: [true,  true,  false,
+                   false, false, true,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    pose0_queue_size: 3
+    pose0_differential: false
+    pose0_relative: false
+    pose0_rejection_threshold: 20.0

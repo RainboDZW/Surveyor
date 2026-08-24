@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>measurement_robot_cpp_controller</name>
+  <version>0.1.0</version>
+  <description>ROS 2 C++ deployment of the MATLAB-Coder slip controller.</description>
+  <maintainer email="3587368869@qq.com">LemonQ</maintainer>
+  <license>BSD-3-Clause</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>geometry_msgs</depend>
+  <depend>rclcpp</depend>
+  <depend>std_msgs</depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
